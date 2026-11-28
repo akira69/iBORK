@@ -33,13 +33,21 @@ export function DeviceWorkspace({
   const [revision, setRevision] = useState(0);
   const devices = usePoll<Device[]>("devices", 0, true, revision);
   if (devices.data?.length === 0) return empty;
-  if (!devices.data?.length)
+  if (!devices.data?.length) {
+    const loading = devices.loading || devices.revision !== revision;
     return (
       <main className="main">
-        <p role="status">{devices.error || "Loading servers…"}</p>
-        <button onClick={() => setRevision((v) => v + 1)}>Retry</button>
+        <p role="status">
+          {loading ? "Loading servers…" : "Could not load servers."}
+        </p>
+        {(!loading || devices.error) && (
+          <button disabled={loading} onClick={() => setRevision((v) => v + 1)}>
+            Retry loading servers
+          </button>
+        )}
       </main>
     );
+  }
   return (
     <WorkspaceSelection
       key={JSON.stringify(

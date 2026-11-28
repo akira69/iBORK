@@ -10,18 +10,29 @@ export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const signal = options.signal ?? AbortSignal.timeout(65000);
   const response = await fetch(`/api/${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
-    signal: options.signal ?? AbortSignal.timeout(65000),
+    signal,
+  }).catch((error: unknown) => {
+    signal.throwIfAborted();
+    throw error;
   });
-  const data = await response.json();
   if (!response.ok) {
     if (response.status === 401 && path !== "login" && path !== "session")
       window.dispatchEvent(new Event("session-expired"));
-    throw new APIError(data.error ?? "Request failed", response.status);
+    const data: { error?: unknown } | null = await response
+      .json()
+      .catch(() => null);
+    throw new APIError(
+      typeof data?.error === "string" && data.error
+        ? data.error
+        : "Request failed",
+      response.status,
+    );
   }
-  return data as T;
+  return (await response.json()) as T;
 }
 export function mutate(path: string, action: string, csrf: string) {
   return api(path, {

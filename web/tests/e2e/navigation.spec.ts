@@ -223,16 +223,14 @@ test("saved navigation waits for sign-in and survives a failed device-list reque
   await page
     .getByRole("button", { name: "Sign in to console", exact: true })
     .click();
-  await expect(
-    page.getByRole("button", { name: "Retry", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Could not load servers.");
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("ibork:navigation:v1")!).tab,
     ),
   ).toBe("Sensors");
   await page.unroute("**/api/devices");
-  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await page.getByRole("button", { name: "Retry loading servers" }).click();
   await expect(
     page.getByRole("button", { name: "Sensors", exact: true }),
   ).toHaveAttribute("aria-current", "page");
