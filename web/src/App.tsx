@@ -36,7 +36,7 @@ import {
 } from "./DeviceWorkspace";
 import { identify } from "./device-identity";
 import dellLogo from "./assets/dell.svg";
-import { api, mutate } from "./api";
+import { api, APIError, mutate } from "./api";
 import { usePoll } from "./usePoll";
 import { type JetKVMProvider, type KVMState } from "./kvm";
 import { KVMWall } from "./KVMWall";
@@ -186,7 +186,7 @@ function Notice({ message }: { message?: string }) {
 
 export function App() {
   const [csrf, setCSRF] = useState<string | null>(null),
-    [checking, setChecking] = useState(true),
+    [pending, setPending] = useState<"session" | "login" | null>("session"),
     [error, setError] = useState("");
   useEffect(() => {
     const expired = () => {
@@ -196,16 +196,20 @@ export function App() {
     window.addEventListener("session-expired", expired);
     api<{ csrf: string }>("session")
       .then((data) => setCSRF(data.csrf))
-      .catch(() => undefined)
-      .finally(() => setChecking(false));
+      .catch((error: unknown) => {
+        if (!(error instanceof APIError && error.status === 401))
+          setError("Could not check your session. Try signing in.");
+      })
+      .finally(() => setPending(null));
     return () => window.removeEventListener("session-expired", expired);
   }, []);
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const form = event.currentTarget;
     const password = String(new FormData(form).get("password"));
     form.reset();
-    setChecking(true);
+    setPending("login");
     setError("");
     try {
       const result = await api<{ csrf: string }>("login", {
@@ -214,9 +218,20 @@ export function App() {
       });
       setCSRF(result.csrf);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sign in failed");
+      if (
+        e instanceof APIError &&
+        e.status < 500 &&
+        e.message !== "Request failed"
+      )
+        setError(e.message);
+      else if (e instanceof DOMException && e.name === "TimeoutError")
+        setError("Sign-in timed out. Try again.");
+      else
+        setError(
+          "Could not sign in. Check your connection to iBORK and try again.",
+        );
     } finally {
-      setChecking(false);
+      setPending(null);
     }
   }
   if (!csrf)
@@ -242,9 +257,13 @@ export function App() {
               maxLength={72}
               autoFocus
             />
-            <button className="primary" disabled={checking}>
+            <button className="primary" disabled={pending !== null}>
               <LockKeyhole size={16} />
-              {checking ? "Connecting…" : "Sign in to console"}
+              {pending === "session"
+                ? "Checking session…"
+                : pending === "login"
+                  ? "Signing in…"
+                  : "Sign in to console"}
             </button>
           </form>
           <Notice message={error} />

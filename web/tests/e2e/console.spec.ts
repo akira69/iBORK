@@ -143,13 +143,15 @@ test("desktop and mobile layout retain full-width video", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
-test("expired API session returns to sign in", async ({ page }) => {
+test("expired API session returns to sign in even without a JSON body", async ({
+  page,
+}) => {
   await setup(page, true, true);
   await page.route("**/api/devices/default/events", (route) =>
     route.fulfill({
       status: 401,
-      contentType: "application/json",
-      body: '{"error":"Session expired"}',
+      contentType: "text/plain",
+      body: "Unauthorized",
     }),
   );
   await page.getByRole("button", { name: "Events", exact: true }).click();
@@ -174,6 +176,10 @@ test("expired API session returns to sign in", async ({ page }) => {
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await checkBrandImages(page, ["iBORK", "Finch13"]);
+  await expect(page.getByLabel("Management password")).toHaveCSS(
+    "font-size",
+    "16px",
+  );
   await page.screenshot({
     path: "test-results/screenshots/ibork-login-mobile.png",
     fullPage: true,
@@ -181,6 +187,45 @@ test("expired API session returns to sign in", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.getByText("Private infrastructure").scrollIntoViewIfNeeded();
+  await expect(page.getByText("Private infrastructure")).toBeInViewport();
+});
+
+test("sign-in recovers from an unavailable server and a timed-out request", async ({
+  page,
+}) => {
+  await setup(page, true, false);
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: "text/html",
+      body: "Bad gateway",
+    }),
+  );
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText(
+    "Could not check your session",
+  );
+  const password = page.getByLabel("Management password");
+  const signIn = page.getByRole("button", { name: "Sign in to console" });
+  await page.evaluate(() => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = () => timeout(500);
+  });
+  await page.route("**/api/login", () => {}, { times: 1 });
+  await password.fill("fixture password");
+  await password.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Sign-in timed out");
+  await expect(signIn).toBeEnabled();
+  await page.route("**/api/login", (route) =>
+    route.fulfill({ json: { csrf: "fixture" } }),
+  );
+  await password.fill("fixture password");
+  await password.press("Enter");
+  await expect(
+    page.getByRole("navigation", { name: "Management views" }),
+  ).toBeVisible();
 });
 
 test("video wheel forwards once without scrolling the local page", async ({
