@@ -5,7 +5,7 @@ _Less bork. More uptime._ — by Finch13
 
 iBORK brings remote consoles, hardware sensors, power history and server controls into one self-hosted web workspace. Connect the providers you have, arrange your own dashboards, and optionally use an AI assistant to help set things up and design the layout. JetKVM uses its stock firmware.
 
-[Operator guide](docs/usage.md) · [Deployment](docs/deployment.md) · [Releases](https://github.com/akira69/iBORK/releases) · [Touchscreen firmware](https://github.com/akira69/iBORK-ESP32)
+[Documentation](docs/README.md) · [Operator guide](docs/usage.md) · [Deployment](docs/deployment.md) · [Releases](https://github.com/akira69/iBORK/releases) · [Touchscreen firmware](https://github.com/akira69/iBORK-ESP32)
 
 ![Central dashboard with compact per-server readings and partial power history](docs/screenshots/dashboard.png)
 
@@ -63,7 +63,7 @@ Messages and relevant device, sensor and layout context are sent to your configu
 
 The companion [ESP32 firmware](https://github.com/akira69/iBORK-ESP32) runs on the supported 800 × 480 CrowPanel. Pair it with iBORK, select servers and detail widgets under **Remote display**, and use the browser preview to check the layout.
 
-On the panel, **Settings → Display** offers 10–100% manual brightness, a separate contrast slider, and clock controls. Choose **Use schedule** to return to the shared daily schedule. Supported power-on and graceful-shutdown requests require PIN confirmation. See the [touchscreen operator guide](docs/usage.md#touchscreen-display) and [display provisioning and API](docs/panel-api.md).
+On the panel, **Settings → Display** offers 10–100% manual brightness, a separate contrast slider, and clock controls. Choose **Use schedule** to return to the shared daily schedule. Supported power-on and graceful-shutdown requests require PIN confirmation. See the [touchscreen operator guide](docs/usage.md#touchscreen-display) and [display provisioning and API](docs/reference/panel-api.md).
 
 ## Quick start
 
@@ -96,4 +96,4 @@ go test ./...
 go vet ./...
 ```
 
-See the [vendored dependency notes](docs/vendor-patches.md) before regenerating Go dependencies. iBORK is licensed under [GPL-2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover dependencies and bundled assets.
+See the [vendored dependency notes](docs/reference/vendor-patches.md) before regenerating Go dependencies. iBORK is licensed under [GPL-2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover dependencies and bundled assets.

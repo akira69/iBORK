@@ -4,7 +4,7 @@
 
 Pinned Go dependencies and their licenses are retained under `vendor/`.
 The go-ipmi client includes a local KG-key setter and regression test;
-see [vendor patch maintenance](docs/vendor-patches.md). Its existing RAKP
+see [vendor patch maintenance](docs/reference/vendor-patches.md). Its existing RAKP
 cryptography and protocol implementation are unchanged.
 
 ## Dashboard layout
@@ -42,7 +42,8 @@ Copyright JetKVM contributors. Licensed under GNU GPL version 2;
 the complete upstream license is retained in `LICENSE`. The adaptations replace
 React/Zustand hook integration with a small browser provider, authenticated
 same-origin signaling relay, bounded reconnects, guarded asynchronous callbacks
-and request timeouts. Source paths are recorded in `docs/jetkvm-protocol.md`.
+and request timeouts. See the [JetKVM protocol reference](docs/reference/jetkvm-protocol.md)
+for upstream source paths.
 
 Distribute corresponding source with distributed application builds as required
 by GPL-2.0. Dependency licenses also apply; consult package lock and module files.
